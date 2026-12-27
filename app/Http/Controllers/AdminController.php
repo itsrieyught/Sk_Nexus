@@ -1,0 +1,31 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{User,NotificationRead,ComplianceRequirement};
+use App\Services\Portal;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Hash;
+class AdminController {
+ public function store(Request $r){return $this->persist($r,new User);}
+ public function update(Request $r,User $user){return $this->persist($r,$user);}
+ private function persist(Request $r,User $u){
+  $v=$r->validate(['name'=>'required|string|max:150','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($u->id)],'role'=>['required',Rule::in(Portal::ROLES)],'status'=>['required',Rule::in(['Active','Inactive'])],'password'=>[$u->exists?'nullable':'required','string','min:12','max:72']]);
+  if($u->exists && $u->id===$r->user()->id && ($v['role']!=='Chairperson'||$v['status']!=='Active'))throw ValidationException::withMessages(['status'=>'You cannot deactivate or demote your own administrator account.']);
+  $data=collect($v)->except(['status','password'])->all()+['active'=>$v['status']==='Active'];
+  if(!empty($v['password']))$data['password']=Hash::make($v['password']);
+  $u->fill($data)->save();Portal::audit('Saved user: '.$u->name);return response()->json(['message'=>'Account saved.']);
+ }
+ public function profile(Request $r){
+  $v=$r->validate(['name'=>'required|string|max:150','current_password'=>'required_with:password|nullable|current_password','password'=>'nullable|string|min:12|max:72|confirmed']);
+  $u=$r->user();$u->name=$v['name'];if(!empty($v['password']))$u->password=Hash::make($v['password']);$u->save();
+  Portal::audit('Updated own profile');return response()->json(['message'=>'Profile saved.']);
+ }
+ public function read(Request $r,ComplianceRequirement $requirement){
+  NotificationRead::firstOrCreate(['user_id'=>$r->user()->id,'requirement_id'=>$requirement->id]);return response()->json(['message'=>'Read.']);
+ }
+ public function readAll(Request $r){
+  foreach(ComplianceRequirement::where('status','!=','Submitted')->pluck('id') as $key)NotificationRead::firstOrCreate(['user_id'=>$r->user()->id,'requirement_id'=>$key]);
+  return response()->json(['message'=>'Reminders marked as read.']);
+ }
+}
