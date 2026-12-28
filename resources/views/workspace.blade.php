@@ -8,9 +8,9 @@
 @endsection
 
 @section('scripts')
-<script src="{{ asset('js/core.js') }}" defer></script>
-<script src="{{ asset('js/views.js') }}" defer></script>
-<script src="{{ asset('js/forms.js') }}" defer></script>
-<script src="{{ asset('js/export.js') }}" defer></script>
-<script src="{{ asset('js/app.js') }}" defer></script>
+<script src="{{ asset('js/core.js') }}?v={{ filemtime(public_path('js/core.js')) }}" defer></script>
+<script src="{{ asset('js/views.js') }}?v={{ filemtime(public_path('js/views.js')) }}" defer></script>
+<script src="{{ asset('js/forms.js') }}?v={{ filemtime(public_path('js/forms.js')) }}" defer></script>
+<script src="{{ asset('js/export.js') }}?v={{ filemtime(public_path('js/export.js')) }}" defer></script>
+<script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 @endsection
