@@ -13,9 +13,18 @@ class AdminController {
  private function persist(Request $r,User $u){
   $v=$r->validate(['name'=>'required|string|max:150','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($u->id)],'role'=>['required',Rule::in(Portal::ROLES)],'status'=>['required',Rule::in(['Active','Inactive'])],'password'=>[$u->exists?'nullable':'required','string','min:12','max:72']]);
   if($u->exists && $u->id===$r->user()->id && ($v['role']!=='Chairperson'||$v['status']!=='Active'))throw ValidationException::withMessages(['status'=>'You cannot deactivate or demote your own administrator account.']);
+  $isNew=!$u->exists;$before=$isNew?[]:$this->snapshot($u);
   $data=collect($v)->except(['status','password'])->all()+['active'=>$v['status']==='Active'];
   if(!empty($v['password']))$data['password']=Hash::make($v['password']);
-  $u->fill($data)->save();Portal::audit('Saved user: '.$u->name);return response()->json(['message'=>'Account saved.']);
+  $u->fill($data)->save();
+  $changes=$isNew?[]:Portal::diff($before,$this->snapshot($u));
+  // Record only that the password changed, never the value or its hash.
+  if(!$isNew && !empty($v['password']))$changes[]=['field'=>'Password','old'=>null,'new'=>'Changed'];
+  if($isNew || $changes)Portal::audit($isNew?'Created':'Edited','User management',$u->name,(string)$u->id,$changes);
+  return response()->json(['message'=>'Account saved.']);
+ }
+ private function snapshot(User $u): array {
+  return ['Name'=>$u->name,'Email'=>$u->email,'Role'=>$u->role,'Status'=>$u->active?'Active':'Inactive'];
  }
  public function profile(Request $r){
   $v=$r->validate([
@@ -32,6 +41,7 @@ class AdminController {
    'picture.*'=>'Choose a valid JPG or PNG picture up to 2 MB.',
   ]);
   $u=$r->user();
+  $oldName=$u->name;
   $u->name=$v['name'];
   if(!empty($v['password']))$u->password=Hash::make($v['password']);
 
@@ -45,7 +55,11 @@ class AdminController {
    throw $e;
   }
   if($old && $old!==$u->picture)Storage::disk('local')->delete($old);
-  Portal::audit('Updated own profile');return response()->json(['message'=>'Profile saved.']);
+  $changes=Portal::diff(['Name'=>$oldName],['Name'=>$u->name]);
+  if(!empty($v['password']))$changes[]=['field'=>'Password','old'=>null,'new'=>'Changed'];
+  if($old!==$u->picture)$changes[]=['field'=>'Profile picture','old'=>null,'new'=>$u->picture?($old?'Replaced':'Added'):'Removed'];
+  if($changes)Portal::audit('Edited','Profile',$u->name,(string)$u->id,$changes);
+ return response()->json(['message'=>'Profile saved.']);
  }
  public function picture(User $user){
   $disk=Storage::disk('local');
