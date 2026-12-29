@@ -19,7 +19,7 @@ vm.runInContext(`db={
  attendance:[{id:'ses01',title:'Sample session',activity:'act01',date:'2026-12-27',records:[{id:'r1',name:'Sample participant',type:'Participant',status:'Present',time:'08:00'}]}],
  expenses:[{id:'e1',title:'Materials',activity:'act01',amount:50,date:'2026-12-27',category:'Supplies',receipt:''}],
  users:[{id:'1',name:'SK Chairperson',email:'chair@example.test',role:'Chairperson',status:'Active'}],
- logs:[],read:[],profile:{id:'1',name:'SK Chairperson',role:'Chairperson',email:'chair@example.test',org:'SK Barangay Ong Yiu'}
+ read:[],profile:{id:'1',name:'SK Chairperson',role:'Chairperson',email:'chair@example.test',org:'SK Barangay Ong Yiu'}
 }`,context);
 for (const page of ['dashboard','documents','activities','compliance','attendance','budget','reports','notifications','users','audit','settings']) {
  vm.runInContext(`page='${page}';render()`,context);
