@@ -194,3 +194,10 @@ tbody tr:hover { background: #f8faff; }
   .toolbar select { flex: 1 1 40%; }
   .hero-figures { opacity: 0.2; right: -20px; }
 }
+
+/* Audit log: long record names and change lists wrap instead of stretching the table. */
+td.wrap-cell { white-space: normal; min-width: 150px; max-width: 340px; overflow-wrap: anywhere; vertical-align: top; }
+.date-filter { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.date-filter input { width: auto; }
+#doc-history .details { overflow-wrap: anywhere; }
+#doc-history .compact b { display: inline; font-size: 13px; }
