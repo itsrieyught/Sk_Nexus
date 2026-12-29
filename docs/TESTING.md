@@ -9,12 +9,12 @@ node tests/frontend-smoke.cjs
 vendor\bin\phpunit
 ```
 
-The frontend smoke test checks the rendering of all 11 workspace screens with mocked records and client-side role visibility. The Laravel feature tests exercise access control, document upload/download, activity creation, duplicate attendance, and checklist validation. `AuditLogTest` covers audit entries, filtering, pagination, exports, immutability and access rules.
+The frontend smoke test checks the rendering of all 11 workspace screens with mocked records and client-side role visibility. The Laravel feature tests exercise access control, document upload/download, activity creation, duplicate attendance, and checklist validation. `DocumentViewerTest` covers viewable file types, missing files and viewer access. `AuditLogTest` covers audit entries, filtering, pagination, exports, immutability and access rules.
 
 ## Manual tests before demonstration
 
 1. Login with your administrator account. Try a wrong password and verify the error.
-2. Upload a fictional PDF or sample image. Verify search, category filter, preview, download, edit, archive, and restore.
+2. Upload a fictional PDF or sample image. Click its name to open the viewer, then repeat with DOCX, XLSX, TXT and DOC files. Verify search, category filter, download, edit, archive, and restore.
 3. Create an activity and assign the relevant officer. Add checklist items and update completion.
 4. Create a compliance requirement, check each required item, then record a submission with a sample receipt file. Confirm an incomplete checklist is blocked.
 5. Create an attendance session. Add two sample attendees. Try adding the same name again (must be rejected). Edit one attendance status.
