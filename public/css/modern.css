@@ -55,6 +55,7 @@ button:focus-visible, a:focus-visible { outline-color: #4f86f7; }
 .sidebar-footer { border-top-color: rgba(255, 255, 255, 0.16); }
 .avatar, .sidebar-footer .avatar { background: #dbe8ff; color: #1b428f; }
 .sidebar-footer span { color: #a9badb; }
+img.avatar { object-fit: cover; outline: 1px solid rgba(13, 33, 81, 0.16); outline-offset: -1px; }
 .nav-bottom .btn:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* Top bar and page */
@@ -127,6 +128,11 @@ tbody tr:hover { background: #f8faff; }
 .progress { height: 7px; background: #e6ecf6; }
 .progress > span { background: var(--primary); }
 .modal { border-radius: 14px; }
+.profile-picture { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.profile-picture .avatar { width: 72px; height: 72px; font-size: 23px; }
+.profile-picture [hidden] { display: none; }
+.profile-picture [role="alert"] { color: #b42332; }
+.profile-picture [role="alert"]:empty { display: none; }
 .overlay { background: rgba(10, 25, 62, 0.55); }
 #toast { background: #10265c; }
 

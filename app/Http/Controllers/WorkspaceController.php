@@ -4,10 +4,15 @@ use App\Models\{User,Document,Activity,ComplianceRequirement,AttendanceSession,E
 use Illuminate\Http\Request;
 class WorkspaceController {
  public function page(){return view('workspace');}
+ private function pictureUrl(User $user): ?string {
+  if(!$user->picture)return null;
+  // Change the URL on replacement so an open workspace loads the new image.
+  return route('users.picture',['user'=>$user,'v'=>hash('xxh3',$user->picture)],false);
+ }
  public function state(Request $r){
   $u=$r->user(); $chair=$u->role==='Chairperson';
   return response()->json([
-   'profile'=>['name'=>$u->name,'role'=>$u->role,'org'=>'SK Barangay Ong Yiu','email'=>$u->email,'id'=>(string)$u->id],
+   'profile'=>['name'=>$u->name,'role'=>$u->role,'org'=>'SK Barangay Ong Yiu','email'=>$u->email,'id'=>(string)$u->id,'picture_url'=>$this->pictureUrl($u)],
    'docs'=>Document::with('uploader:id,name')->latest('date')->get()->map(fn($d)=>[
     'id'=>$d->id,'title'=>$d->title,'ref'=>$d->ref,'category'=>$d->category,'status'=>$d->status,'date'=>$d->date,
     'uploader'=>$d->uploader->name,'activity'=>$d->activity_id ?? '', 'location'=>$d->location ?? '', 'name'=>$d->name ?? '',
@@ -26,7 +31,10 @@ class WorkspaceController {
     'id'=>$e->id,'title'=>$e->title,'activity'=>$e->activity_id,'category'=>$e->category,'amount'=>$e->amount,'date'=>$e->date,'receipt'=>$e->receipt ?? ''
    ]),
    // Only the chairperson receives administrative account details and the audit log.
-   'users'=>User::orderBy('name')->get()->map(fn($x)=>array_merge(['id'=>(string)$x->id,'name'=>$x->name,'role'=>$x->role,'status'=>$x->active?'Active':'Inactive'],$chair?['email'=>$x->email]:[])),
+   'users'=>User::orderBy('name')->get()->map(fn($x)=>array_merge([
+    'id'=>(string)$x->id,'name'=>$x->name,'role'=>$x->role,'status'=>$x->active?'Active':'Inactive',
+    'picture_url'=>$this->pictureUrl($x),
+   ],$chair?['email'=>$x->email]:[])),
    'logs'=>$chair?AuditLog::latest()->limit(500)->get()->map(fn($l)=>['id'=>$l->id,'action'=>$l->action,'user'=>$l->user_name,'time'=>$l->created_at->toIso8601String()]):[],
    'read'=>NotificationRead::where('user_id',$u->id)->pluck('requirement_id'),
   ])->header('Cache-Control','no-store');
