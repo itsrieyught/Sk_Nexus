@@ -93,6 +93,10 @@ All paths below are prefixed with `/workspace`. POST endpoints accept form data 
 | POST | /notifications/{requirement}/read | AdminController |
 | POST | /notifications/read-all | AdminController |
 
+## Document viewer
+
+`public/js/viewer.js` shows PDF, image, TXT, DOCX, XLSX and XLS files read-only, using files from the private preview endpoint. The libraries in `public/js/lib` are stored locally and loaded only when needed, so documents are never sent to an outside service. DOCX content is cleaned with DOMPurify and shown in a frame that cannot run scripts. Spreadsheets show up to 500 rows and 50 columns per sheet.
+
 ## HCI design choices
 
 - Consistent emerald navigation and shared components.

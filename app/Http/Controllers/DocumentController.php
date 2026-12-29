@@ -6,6 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 class DocumentController {
+ // File types the built-in viewer can display. Others, such as DOC, must be downloaded.
+ private const PREVIEW_TYPES=['pdf'=>'application/pdf','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','txt'=>'text/plain',
+  'docx'=>'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xlsx'=>'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','xls'=>'application/vnd.ms-excel'];
  public function store(Request $r){return $this->persist($r,new Document);}
  public function update(Request $r,Document $document){return $this->persist($r,$document);}
  private function persist(Request $r,Document $d){
@@ -46,7 +50,7 @@ class DocumentController {
    'Activity'=>Activity::find($d->activity_id)?->title,'Physical location'=>$d->location,'Notes'=>$d->notes,'Attachment'=>$d->name];
  }
  public function preview(Document $document){
-  $mime=['pdf'=>'application/pdf','jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png'][$document->ext]??null;
+  $mime=self::PREVIEW_TYPES[$document->ext]??null;
   abort_unless($mime && $document->file_path && Storage::disk('local')->exists($document->file_path),404,'Preview unavailable.');
   return Storage::disk('local')->response($document->file_path,$document->name,['Content-Type'=>$mime,'X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store'],'inline');
  }

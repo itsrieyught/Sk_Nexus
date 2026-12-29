@@ -11,7 +11,7 @@ const context=vm.createContext({
  document:{querySelector:()=>({content:'test-token'}),getElementById:k=>elements[k]},
  window:{},setTimeout,clearTimeout,
 });
-for (const name of ['core','views','forms','export']) vm.runInContext(fs.readFileSync(path.join(root,'public/js/'+name+'.js'),'utf8'),context);
+for (const name of ['core','views','forms','viewer','export']) vm.runInContext(fs.readFileSync(path.join(root,'public/js/'+name+'.js'),'utf8'),context);
 vm.runInContext(`db={
  docs:[{id:'doc01',title:'Example resolution',ref:'EX-001',category:'Resolutions',status:'Submitted',date:'2026-12-27',uploader:'SK Chairperson',activity:'',location:'',name:'',ext:'pdf',notes:'',archived:false}],
  activities:[{id:'act01',title:'Sample activity',date:'2027-01-01',venue:'Hall',officer:'SK Chairperson',status:'Planned',target:10,budget:100,requirements:[{text:'Proposal',done:false}]}],
@@ -28,6 +28,7 @@ for (const page of ['dashboard','documents','activities','compliance','attendanc
  console.log('PASS '+page);
 }
 assert.ok(elements['docs-table'].innerHTML.includes('Example resolution'));
+assert.ok(/<button[^>]*class="file-title"[^>]*data-action="viewDoc"/.test(elements['docs-table'].innerHTML),'document name does not open the viewer');
 vm.runInContext("db.profile.role='Kagawad';page='dashboard';render()",context);
 assert.ok(!elements.app.innerHTML.includes('data-nav="users"'));
 assert.ok(!vm.runInContext("permitted('newExpense')",context));
