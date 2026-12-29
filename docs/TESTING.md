@@ -9,7 +9,7 @@ node tests/frontend-smoke.cjs
 vendor\bin\phpunit
 ```
 
-The frontend smoke test checks the rendering of all 11 workspace screens with mocked records and client-side role visibility. The Laravel feature tests exercise access control, document upload/download, activity creation, duplicate attendance, and checklist validation. The PHP test suite has not been executed in the preparation environment.
+The frontend smoke test checks the rendering of all 11 workspace screens with mocked records and client-side role visibility. The Laravel feature tests exercise access control, document upload/download, activity creation, duplicate attendance, and checklist validation. `AuditLogTest` covers audit entries, filtering, pagination, exports, immutability and access rules.
 
 ## Manual tests before demonstration
 
