@@ -16,6 +16,7 @@ Route::middleware(['auth','active'])->group(function(){
   Route::get('/requirements/{requirement}/proof',[ComplianceController::class,'proof']);
   Route::get('/expenses/{expense}/receipt',[BudgetController::class,'receipt']);
   Route::post('/profile',[AdminController::class,'profile']);
+  Route::get('/users/{user}/picture',[AdminController::class,'picture'])->name('users.picture');
   Route::post('/notifications/read-all',[AdminController::class,'readAll']);
   Route::post('/notifications/{requirement}/read',[AdminController::class,'read']);
   Route::middleware('role:Chairperson,Secretary,Treasurer,Kagawad,Budget Monitoring Officer')->group(function(){

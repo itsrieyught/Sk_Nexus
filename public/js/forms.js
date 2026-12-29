@@ -16,6 +16,71 @@ function sessionForm(){formModal('Create attendance session','<div class="form-g
 function recordForm(key,edit=false){let s=db.attendance.find(x=>x.id===attSelected);if(!s)return;let r=edit?s.records.find(x=>x.id===key):{id:id(),name:'',type:'Participant',status:'Present',time:new Date().toTimeString().slice(0,5)};formModal(edit?'Edit attendee':'Add attendee','<div class="form-grid">'+field('Full name','name',r.name,'text','required',true)+selectField('Attendee type','type',['Participant','Officer'],r.type)+selectField('Status','status',['Present','Late','Absent'],r.status)+field('Time in','time',r.time,'time','',true)+'</div>',async f=>{await mutate('/attendance/'+s.id+'/records'+(edit?'/'+key:''),f)})}
 function expenseForm(key){let e=db.expenses.find(x=>x.id===key)||{id:id(),title:'',activity:budgetActivity||db.activities[0]?.id,category:'Supplies',amount:0,date:TODAY(),receipt:''};formModal(key?'Edit expense':'Add expense','<div class="form-grid">'+field('Expense description','title',e.title,'text','required',true)+selectField('Activity','activity',db.activities.map(a=>[a.id,a.title]),e.activity,true)+selectField('Category','category',['Supplies','Event expenses','Transportation','Food and refreshments','Other'],e.category)+field('Amount (PHP)','amount',e.amount,'number','required min="0.01" step="0.01"')+field('Date','date',e.date,'date','required')+'<label class="field full">Receipt '+(e.receipt?'('+esc(e.receipt)+')':'')+'<input name="receipt" type="file" accept=".pdf,.jpg,.png,.jpeg"></label></div>',async f=>{await mutate('/expenses'+(key?'/'+key:''),f)})}
 function userForm(key){let u=db.users.find(x=>x.id===key)||{name:'',email:'',role:'Kagawad',status:'Active'};formModal(key?'Edit account':'Add account','<div class="form-grid">'+field('Name','name',u.name,'text','required',true)+field('Email address','email',u.email,'email','required',true)+selectField('Role','role',['Chairperson','Secretary','Treasurer','Kagawad','Budget Monitoring Officer'],u.role)+selectField('Status','status',['Active','Inactive'],u.status)+field(key?'New password (optional)':'Temporary password','password','','password',(key?'':'required ')+'minlength="12" autocomplete="new-password"',true)+'</div>',async f=>{await mutate('/users'+(key?'/'+key:''),f)})}
-function profileForm(){formModal('Edit profile','<div class="form-grid">'+field('Display name','name',db.profile.name,'text','required',true)+field('Current password (for password change)','current_password','','password','autocomplete="current-password"',true)+field('New password (optional)','password','','password','minlength="12" autocomplete="new-password"',true)+field('Confirm new password','password_confirmation','','password','autocomplete="new-password"',true)+'</div>',async f=>{await mutate('/profile',f)})}
+function profileForm(){
+ const picture=`<div class="profile-picture">
+  <div id="picture-preview"></div>
+  <div class="field">
+   <label for="picture">Profile picture</label>
+   <input type="file" id="picture" name="picture" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+   <input type="hidden" name="remove_picture" value="0">
+   <div class="button-row">
+    <button type="button" class="btn sm" id="choose-picture" aria-describedby="picture-hint">${I('upload')}<span></span></button>
+    <button type="button" class="btn sm danger" id="remove-picture" aria-label="Remove picture">Remove</button>
+   </div>
+   <span class="hint" id="picture-hint">JPG or PNG, up to 2 MB.</span>
+   <span role="alert"></span>
+  </div>
+ </div>`;
+ formModal('Edit profile',picture+'<div class="form-grid">'+
+  field('Display name','name',db.profile.name,'text','required',true)+
+  field('Current password (for password change)','current_password','','password','autocomplete="current-password"',true)+
+  field('New password (optional)','password','','password','minlength="12" autocomplete="new-password"',true)+
+  field('Confirm new password','password_confirmation','','password','autocomplete="new-password"',true)+
+  '</div>',f=>mutate('/profile',f));
+
+ const form=document.getElementById('modal-form');
+ const input=form.elements.picture, removed=form.elements.remove_picture;
+ const preview=form.querySelector('#picture-preview'), error=form.querySelector('[role="alert"]');
+ const choose=form.querySelector('#choose-picture'), remove=form.querySelector('#remove-picture');
+ function showPicture(url){
+  preview.innerHTML=avatar({name:form.elements.name.value,picture_url:url});
+  choose.querySelector('span').textContent=url?'Replace picture':'Upload picture';
+  remove.hidden=!url;
+  error.textContent='';
+ }
+ function rejectFile(message){
+  input.value='';
+  showPicture(db.profile.picture_url);
+  error.textContent=message;
+ }
+ showPicture(db.profile.picture_url);
+ choose.onclick=()=>input.click();
+ remove.onclick=()=>{
+  input.value='';
+  removed.value=db.profile.picture_url?'1':'0';
+  showPicture(null);
+  choose.focus();
+ };
+ form.elements.name.oninput=()=>{
+  if(remove.hidden)showPicture(null);
+ };
+ input.onchange=()=>{
+  const file=input.files[0];
+  removed.value='0';
+  if(!file)return showPicture(db.profile.picture_url);
+  if(file.size>2*1024*1024)return rejectFile('Choose a picture that is 2 MB or smaller.');
+  if(!/\.(jpe?g|png)$/i.test(file.name) || (file.type && !['image/jpeg','image/png'].includes(file.type))){
+   return rejectFile('Choose a JPG or PNG picture.');
+  }
+  const url=URL.createObjectURL(file);
+  showPicture(url);
+  const image=preview.querySelector('img');
+  image.onload=()=>URL.revokeObjectURL(url);
+  image.onerror=()=>{
+   URL.revokeObjectURL(url);
+   if(input.files[0]===file)rejectFile('Unable to preview this file. Choose a valid JPG or PNG picture.');
+  };
+ };
+}
 function searchModal(){openModal('Search documents','<label class="search-field" style="max-width:none">'+I('search')+'<input id="global-q" placeholder="Search document title, reference or category" aria-label="Search all documents"></label><div id="search-results"></div>');let q=document.getElementById('global-q');function update(){let str=q.value.toLowerCase(), docs=activeDocs().filter(d=>[d.title,d.ref,d.category].some(v=>v.toLowerCase().includes(str))).slice(0,8);document.getElementById('search-results').innerHTML=docs.length?docs.map(d=>'<div class="schedule-item"><span class="file-icon '+d.ext+'">'+I('file')+'</span><div class="details"><b>'+esc(d.title)+'</b><small>'+esc(d.ref)+' · '+esc(d.category)+'</small></div>'+actionBtn('viewDoc',d.id,'eye','View document')+'</div>').join(''):empty('No documents match your search.')}q.oninput=update;update();q.focus()}
 function calendarModal(){let now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+calendarOffset,1),year=d.getFullYear(),mon=d.getMonth(),days=new Date(year,mon+1,0).getDate(),first=d.getDay();let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<first;i++)cells+='<button disabled></button>';for(let x=1;x<=days;x++){let dt=year+'-'+String(mon+1).padStart(2,'0')+'-'+String(x).padStart(2,'0'),has=db.activities.some(a=>a.date===dt);cells+='<button class="'+(has?'has-event ':'')+(calendarSelected===dt?'selected':'')+'" '+act('calendarDate',dt)+'>'+x+(has?'<span class="mark"></span>':'')+'</button>'}let list=db.activities.filter(a=>calendarSelected?a.date===calendarSelected:a.date.startsWith(year+'-'+String(mon+1).padStart(2,'0')));openModal('Activity calendar','<div class="flex-between"><button class="icon-button" '+act('calendarPrev')+' aria-label="Previous month">'+I('chevronleft')+'</button><strong>'+d.toLocaleDateString('en',{month:'long',year:'numeric'})+'</strong><button class="icon-button" '+act('calendarNext')+' aria-label="Next month">'+I('chevron')+'</button></div><div class="calendar-grid">'+cells+'</div><div class="section-title">'+(calendarSelected?dateFmt(calendarSelected):'Activities this month')+'</div>'+(list.length?list.map(a=>'<div class="schedule-item"><div class="details"><b>'+esc(a.title)+'</b><small>'+dateFmt(a.date)+'</small></div>'+btn('View',null,act('viewActivity',a.id),'sm')+'</div>').join(''):empty('No activities scheduled.')),btn('Close',null,act('close')))}

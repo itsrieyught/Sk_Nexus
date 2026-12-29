@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 class AdminController {
  public function store(Request $r){return $this->persist($r,new User);}
  public function update(Request $r,User $user){return $this->persist($r,$user);}
@@ -17,9 +18,41 @@ class AdminController {
   $u->fill($data)->save();Portal::audit('Saved user: '.$u->name);return response()->json(['message'=>'Account saved.']);
  }
  public function profile(Request $r){
-  $v=$r->validate(['name'=>'required|string|max:150','current_password'=>'required_with:password|nullable|current_password','password'=>'nullable|string|min:12|max:72|confirmed']);
-  $u=$r->user();$u->name=$v['name'];if(!empty($v['password']))$u->password=Hash::make($v['password']);$u->save();
+  $v=$r->validate([
+   'name'=>'required|string|max:150',
+   'current_password'=>'required_with:password|nullable|current_password',
+   'password'=>'nullable|string|min:12|max:72|confirmed',
+   'remove_picture'=>'sometimes|boolean',
+   'picture'=>['bail','nullable',Rule::prohibitedIf($r->boolean('remove_picture')),'file','max:2048',
+    'extensions:jpg,jpeg,png','mimetypes:image/jpeg,image/png','dimensions:min_width=1,min_height=1'],
+  ],[
+   'picture.prohibited'=>'Choose either upload or removal for this profile update.',
+   'picture.max'=>'The profile picture must be 2 MB or smaller.',
+   'picture.uploaded'=>'Upload failed. Choose a JPG or PNG file up to 2 MB.',
+   'picture.*'=>'Choose a valid JPG or PNG picture up to 2 MB.',
+  ]);
+  $u=$r->user();
+  $u->name=$v['name'];
+  if(!empty($v['password']))$u->password=Hash::make($v['password']);
+
+  $old=$u->picture;
+  $new=$r->file('picture')?->store('profile-pictures',['disk'=>'local','visibility'=>'private']);
+  if($new || $r->boolean('remove_picture'))$u->picture=$new;
+  try{
+   $u->save();
+  }catch(\Throwable $e){
+   if($new)Storage::disk('local')->delete($new);
+   throw $e;
+  }
+  if($old && $old!==$u->picture)Storage::disk('local')->delete($old);
   Portal::audit('Updated own profile');return response()->json(['message'=>'Profile saved.']);
+ }
+ public function picture(User $user){
+  $disk=Storage::disk('local');
+  abort_unless($user->picture && $disk->exists($user->picture),404);
+  return $disk->response($user->picture,null,[
+   'Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff',
+  ]);
  }
  public function read(Request $r,ComplianceRequirement $requirement){
   NotificationRead::firstOrCreate(['user_id'=>$r->user()->id,'requirement_id'=>$requirement->id]);return response()->json(['message'=>'Read.']);
