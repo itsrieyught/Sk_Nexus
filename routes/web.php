@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{AuthController,WorkspaceController,DocumentController,ActivityController,ComplianceController,AttendanceController,BudgetController,AdminController};
+use App\Http\Controllers\{AuthController,WorkspaceController,DocumentController,ActivityController,ComplianceController,AttendanceController,BudgetController,AdminController,AuditLogController};
 
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'show'])->name('login');
@@ -12,6 +12,8 @@ Route::middleware(['auth','active'])->group(function(){
  Route::prefix('workspace')->group(function(){
   Route::get('/state',[WorkspaceController::class,'state']);
   Route::get('/documents/{document}/download',[DocumentController::class,'download']);
+  Route::get('/documents/{document}/history',[DocumentController::class,'history']);
+  Route::post('/exports',[AuditLogController::class,'recordExport']);
   Route::get('/documents/{document}/preview',[DocumentController::class,'preview']);
   Route::get('/requirements/{requirement}/proof',[ComplianceController::class,'proof']);
   Route::get('/expenses/{expense}/receipt',[BudgetController::class,'receipt']);
@@ -44,6 +46,8 @@ Route::middleware(['auth','active'])->group(function(){
    Route::post('/expenses/{expense}',[BudgetController::class,'update']);
   });
   Route::middleware('role:Chairperson')->group(function(){
+   Route::get('/audit-logs',[AuditLogController::class,'index']);
+   Route::get('/audit-logs/export',[AuditLogController::class,'export']);
    Route::post('/users',[AdminController::class,'store']);
    Route::post('/users/{user}',[AdminController::class,'update']);
   });
