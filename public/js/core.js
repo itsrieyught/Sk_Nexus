@@ -61,7 +61,7 @@ const notifications=()=>db.compliance.filter(c=>c.status!=='Submitted').sort((a,
 const navs=[['dashboard','dashboard','Dashboard'],['documents','folder','Documents'],['activities','calendar','Activities'],['compliance','clipboard','Compliance'],['attendance','users','Attendance'],['budget','wallet','Budget monitoring'],['reports','chart','Reports'],['notifications','bell','Notifications'],['users','user','User management'],['audit','history','Audit logs'],['settings','settings','Settings']];
 const pageName=()=>navs.find(n=>n[0]===page)?.[2]||'Dashboard';
 const navBtn=n=>'<button class="nav '+(n[0]===page?'active':'')+'" data-nav="'+n[0]+'">'+I(n[1])+esc(n[2])+(n[0]==='compliance'&&overdue().length?'<span class="count">'+overdue().length+'</span>':'')+'</button>';
-function go(p){if(['users','audit'].includes(p)&&!can('admin'))return;page=p;closeModal();render();window.scrollTo({top:0,behavior:'instant'})}
+function go(p){if(['users','audit'].includes(p)&&!can('admin'))return;page=p;auditPage=1;closeModal();render();window.scrollTo({top:0,behavior:'instant'})}
 function btn(label,icon,action,cls=''){let m=action.match(/data-action="([^"]+)"/);if(m&&!permitted(m[1]))return '';return '<button class="btn '+cls+'" '+action+'>'+ (icon?I(icon):'')+esc(label)+'</button>'}
 const act=(name,key='')=>'data-action="'+name+'"'+(key?' data-id="'+esc(key)+'"':'');
 const nav=p=>'data-nav="'+p+'"';
