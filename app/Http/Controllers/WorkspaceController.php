@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{User,Document,Activity,ComplianceRequirement,AttendanceSession,Expense,AuditLog,NotificationRead};
+use App\Models\{User,Document,Activity,ComplianceRequirement,AttendanceSession,Expense,NotificationRead};
 use Illuminate\Http\Request;
 class WorkspaceController {
  public function page(){return view('workspace');}
@@ -30,12 +30,11 @@ class WorkspaceController {
    'expenses'=>Expense::latest('date')->get()->map(fn($e)=>[
     'id'=>$e->id,'title'=>$e->title,'activity'=>$e->activity_id,'category'=>$e->category,'amount'=>$e->amount,'date'=>$e->date,'receipt'=>$e->receipt ?? ''
    ]),
-   // Only the chairperson receives administrative account details and the audit log.
+   // Only the chairperson receives administrative account details.
    'users'=>User::orderBy('name')->get()->map(fn($x)=>array_merge([
     'id'=>(string)$x->id,'name'=>$x->name,'role'=>$x->role,'status'=>$x->active?'Active':'Inactive',
     'picture_url'=>$this->pictureUrl($x),
    ],$chair?['email'=>$x->email]:[])),
-   'logs'=>$chair?AuditLog::latest()->limit(500)->get()->map(fn($l)=>['id'=>$l->id,'action'=>$l->action,'user'=>$l->user_name,'time'=>$l->created_at->toIso8601String()]):[],
    'read'=>NotificationRead::where('user_id',$u->id)->pluck('requirement_id'),
   ])->header('Cache-Control','no-store');
  }
