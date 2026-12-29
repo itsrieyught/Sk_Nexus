@@ -31,9 +31,18 @@ The frontend does not store records in localStorage. The state endpoint loads au
 - User records audit actions and has per-requirement notification read records.
 - Activity holds allocated budget; actual total expenses and balances are calculated from Expense records.
 
+## Audit log
+
+Each entry stores the user, their role at the time, section, record name, action, timestamp and, for edits, old and new values. Entries are append-only in the application: the `AuditLog` model refuses updates and deletes, and no route offers either. Anyone with direct database access can still change the table.
+
+- Entries written before the detail migration keep their original text. Their section, record and role are empty, and they do not appear in document histories.
+- Passwords are never stored; a password change is noted as "Changed" only.
+- Document previews, failed sign-ins and expired sessions are not recorded.
+- Browser-built CSV reports are recorded when the download is requested through the interface.
+
 ## Preliminary role matrix
 
-All active authorized users can view workspace documents, activities, compliance, attendance, budget and general reports. Only the Chairperson can see account email addresses and audit logs. The client should approve or refine this matrix before use with real data.
+All active authorized users can view workspace documents, activities, compliance, attendance, budget and general reports. Only the Chairperson can see account email addresses and the full audit log. Every active user can see the history of a document. The client should approve or refine this matrix before use with real data.
 
 | Mutation | Chairperson | Secretary | Treasurer | Kagawad | Budget monitoring |
 | --- | --- | --- | --- | --- | --- |
@@ -54,6 +63,10 @@ All paths below are prefixed with `/workspace`. POST endpoints accept form data 
 | Method | Path | Controller |
 | --- | --- | --- |
 | GET | /state | WorkspaceController |
+| GET | /audit-logs (Chairperson) | AuditLogController |
+| GET | /audit-logs/export (Chairperson) | AuditLogController |
+| POST | /exports | AuditLogController |
+| GET | /documents/{document}/history | DocumentController |
 | POST | /documents | DocumentController |
 | POST | /documents/{document} | DocumentController |
 | POST | /documents/{document}/archive | DocumentController |
