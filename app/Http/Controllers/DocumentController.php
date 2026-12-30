@@ -16,11 +16,13 @@ class DocumentController {
   $v=$r->validate([
    'title'=>'required|string|max:255','ref'=>['required','string','max:100',Rule::unique('documents','ref')->ignore($d->id)],
    'category'=>['required',Rule::in(Portal::CATEGORIES)],'status'=>['required',Rule::in(Portal::DOC_STATUSES)],
+   'category_other'=>['exclude_unless:category,Other','required','string','max:50'],
    'date'=>'required|date_format:Y-m-d','activity'=>'nullable|exists:activities,id','location'=>'nullable|string|max:255','notes'=>'nullable|string|max:5000',
    'file'=>[$d->exists?'nullable':'required','file','mimes:pdf,doc,docx,xls,xlsx,png,jpg,jpeg,txt','extensions:pdf,doc,docx,xls,xlsx,png,jpg,jpeg,txt','max:15360']
   ]);
   $isNew=!$d->exists;$before=$isNew?[]:$this->snapshot($d);
   $data=collect($v)->except(['activity','file'])->all();$data['activity_id']=$v['activity']??null;
+  $data['category_other']=$v['category_other']??null;
   if(!$d->exists) $data['uploader_id']=$r->user()->id;
   $old=$d->file_path; $new=null;
   if($r->hasFile('file')){
@@ -46,7 +48,7 @@ class DocumentController {
   return response()->json(['entries'=>collect($page->items())->map->toEntry(),'page'=>$page->currentPage(),'pages'=>$page->lastPage(),'total'=>$page->total()])->header('Cache-Control','no-store');
  }
  private function snapshot(Document $d): array {
-  return ['Title'=>$d->title,'Reference number'=>$d->ref,'Category'=>$d->category,'Status'=>$d->status,'Date'=>$d->date,
+  return ['Title'=>$d->title,'Reference number'=>$d->ref,'Category'=>$d->category==='Other'&&$d->category_other?'Other: '.$d->category_other:$d->category,'Status'=>$d->status,'Date'=>$d->date,
    'Activity'=>Activity::find($d->activity_id)?->title,'Physical location'=>$d->location,'Notes'=>$d->notes,'Attachment'=>$d->name];
  }
  public function preview(Document $document){

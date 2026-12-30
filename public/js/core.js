@@ -13,7 +13,8 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const TODAY=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const dateFmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const money=v=>Number(v||0).toLocaleString('en-PH',{style:'currency',currency:'PHP',maximumFractionDigits:2});
-const categories=['Resolutions','Financial documents','Budget documents','Activity documents','Attendance records','Compliance documents','Submitted documents','Media documentation','Templates'];
+const categories=['Resolutions','Financial documents','Budget documents','Activity documents','Attendance records','Compliance documents','Submitted documents','Media documentation','Templates','Other'];
+const categoryName=d=>d.category==='Other'&&d.category_other?'Other: '+d.category_other:d.category;
 // Data is loaded from Laravel; no records are stored in browser localStorage.
 let db;
 const csrf=document.querySelector('meta[name="csrf-token"]').content;

@@ -28,7 +28,7 @@ async function fetchPreview(key,method='GET'){
 function viewDoc(key){
  const d=db.docs.find(x=>x.id===key);if(!d)return;
  closeViewer();
- const details=[['Reference number',d.ref],['Category',d.category],['Date added',dateFmt(d.date)],['Status',d.status],['Uploaded by',d.uploader],['Activity',actName(d.activity)],['Physical location',d.location||'Not specified'],['Attachment',d.name||'No file attached']];
+ const details=[['Reference number',d.ref],['Category',categoryName(d)],['Date added',dateFmt(d.date)],['Status',d.status],['Uploaded by',d.uploader],['Activity',actName(d.activity)],['Physical location',d.location||'Not specified'],['Attachment',d.name||'No file attached']];
  openModal(d.title,
   '<div class="viewer-stage" id="viewer-stage" tabindex="0" role="region" aria-label="Document contents"></div>'+
   '<aside class="viewer-info"><div class="detail-list">'+details.map(v=>'<div><small>'+v[0]+'</small><b>'+esc(v[1])+'</b></div>').join('')+'</div>'+
