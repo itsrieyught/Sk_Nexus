@@ -5,7 +5,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 class Portal {
  public const ROLES=['Chairperson','Secretary','Treasurer','Kagawad','Budget Monitoring Officer'];
- public const CATEGORIES=['Resolutions','Financial documents','Budget documents','Activity documents','Attendance records','Compliance documents','Submitted documents','Media documentation','Templates'];
+ public const CATEGORIES=['Resolutions','Financial documents','Budget documents','Activity documents','Attendance records','Compliance documents','Submitted documents','Media documentation','Templates','Other'];
  public const DOC_STATUSES=['Draft','Pending','Under review','Submitted'];
  public const ACT_STATUSES=['Planned','Ongoing','Pending documentation','Completed'];
  public static function audit(string $action,string $section,?string $name=null,?string $recordId=null,array $changes=[],?User $actor=null): void {

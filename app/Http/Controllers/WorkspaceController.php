@@ -14,7 +14,7 @@ class WorkspaceController {
   return response()->json([
    'profile'=>['name'=>$u->name,'role'=>$u->role,'org'=>'SK Barangay Ong Yiu','email'=>$u->email,'id'=>(string)$u->id,'picture_url'=>$this->pictureUrl($u)],
    'docs'=>Document::with('uploader:id,name')->latest('date')->get()->map(fn($d)=>[
-    'id'=>$d->id,'title'=>$d->title,'ref'=>$d->ref,'category'=>$d->category,'status'=>$d->status,'date'=>$d->date,
+    'id'=>$d->id,'title'=>$d->title,'ref'=>$d->ref,'category'=>$d->category,'category_other'=>$d->category_other ?? '','status'=>$d->status,'date'=>$d->date,
     'uploader'=>$d->uploader->name,'activity'=>$d->activity_id ?? '', 'location'=>$d->location ?? '', 'name'=>$d->name ?? '',
     'ext'=>$d->ext,'notes'=>$d->notes ?? '', 'archived'=>$d->archived
    ]),

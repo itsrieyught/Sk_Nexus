@@ -49,4 +49,29 @@ class PortalTest extends TestCase {
   $u=$this->account();$u->update(['active'=>false]);
   $this->actingAs($u)->getJson('/workspace/state')->assertForbidden();
  }
+ private function otherDocument(array $overrides=[]): array {
+  return array_merge([
+   'title'=>'Clearance','ref'=>'EX-002','date'=>'2026-12-27','category'=>'Other','category_other'=>'Barangay clearance','status'=>'Draft',
+   'file'=>UploadedFile::fake()->createWithContent('clearance.txt','Sample')
+  ],$overrides);
+ }
+ public function test_custom_category_is_saved_and_cleared_when_category_changes(): void {
+  Storage::fake('local');
+  $this->actingAs($this->account())->post('/workspace/documents',$this->otherDocument(),['Accept'=>'application/json'])->assertOk();
+  $d=Document::firstOrFail();
+  $this->assertSame('Barangay clearance',$d->category_other);
+  $this->getJson('/workspace/state')->assertJsonPath('docs.0.category_other','Barangay clearance');
+  $this->postJson('/workspace/documents/'.$d->id,['title'=>'Clearance','ref'=>'EX-002','date'=>'2026-12-27','category'=>'Resolutions','status'=>'Draft'])->assertOk();
+  $this->assertNull($d->fresh()->category_other);
+  $this->getJson('/workspace/documents/'.$d->id.'/history')->assertJsonFragment(['field'=>'Category','old'=>'Other: Barangay clearance','new'=>'Resolutions']);
+ }
+ public function test_blank_or_long_custom_category_is_rejected(): void {
+  Storage::fake('local');
+  $this->actingAs($this->account());
+  foreach(['','   ',str_repeat('a',51)] as $name){
+   $this->post('/workspace/documents',$this->otherDocument(['category_other'=>$name]),['Accept'=>'application/json'])
+    ->assertUnprocessable()->assertJsonValidationErrors('category_other');
+  }
+  $this->assertDatabaseCount('documents',0);
+ }
 }
