@@ -19,7 +19,7 @@ The project was developed for the IT101 / Human-Computer Interaction final proje
 ## Group Members and Contributions
 
 | Name | Contributions |
-| --- | --- | --- |
+| --- | --- |
 | Eljay Cabactulan | Added profile picture upload for user accounts and removed the redundant profile dropdown from the top bar (UI/UX Developer) |
 | Chryscelle Grace Campos | Enhanced the audit logs with clearer actions, details and filters (Audit Log Developer) |
 | Richell Jay Colaljo | Added the "Other" document category with a custom name (Feature Developer) |
