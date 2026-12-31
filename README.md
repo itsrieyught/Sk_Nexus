@@ -18,13 +18,13 @@ The project was developed for the IT101 / Human-Computer Interaction final proje
 
 ## Group Members and Contributions
 
-| Name | Contributions |
-| --- | --- |
-| Eljay Cabactulan | Added profile picture upload for user accounts and removed the redundant profile dropdown from the top bar | UI/UX Developer
-| Chryscelle Grace Campos | Enhanced the audit logs with clearer actions, details and filters | Audit Log Developer
-| Richell Jay Colaljo | Added the "Other" document category with a custom name | Feature Developer
-| Jemarie Fernandez | Developed the initial system | 	Lead System Developer
-| Cassandra Mae A. Mataya | Checked the system for errors and enhancements, improved the UI design and SK branding, and added document viewing | UI/UX Designer and Quality Assurance Specialist
+| Name | Contributions | Role
+| --- | --- | --- |
+| Eljay Cabactulan | Added profile picture upload for user accounts and removed the redundant profile dropdown from the top bar | UI/UX Developer |
+| Chryscelle Grace Campos | Enhanced the audit logs with clearer actions, details and filters | Audit Log Developer |
+| Richell Jay Colaljo | Added the "Other" document category with a custom name | Feature Developer |
+| Jemarie Fernandez | Developed the initial system | 	Lead System Developer |
+| Cassandra Mae A. Mataya | Checked the system for errors and enhancements, improved the UI design and SK branding, and added document viewing | UI/UX Designer and Quality Assurance Specialist |
 
 Technology Stack
 Component	Technology
