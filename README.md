@@ -3,6 +3,29 @@ SK Barangay Ong Yiu Document and Records Management System
 SK Nexus is a web-based management portal for the Sangguniang Kabataan of Barangay Ong Yiu. It helps council officers organize documents, track compliance requirements, monitor activities and attendance, and record activity budgets and expenses.
 
 The project was developed for the IT101 / Human-Computer Interaction final project using Laravel, Blade, CSS, JavaScript, and MySQL or MariaDB.
+## Project Objectives
+
+**General objective:** To provide a centralized digital workspace where SK officials of Barangay Ong Yiu can organize documents, monitor deadlines, manage activities and access important records.
+
+**Specific objectives:**
+
+- Store and retrieve council documents in one place.
+- Track compliance requirements, deadlines and supporting documents.
+- Manage activities and record attendance digitally.
+- Monitor activity budgets, expenses and receipts.
+- Limit actions according to each user's role.
+- Apply human-computer interaction principles to make the system easy to use.
+
+## Group Members and Contributions
+
+| Name | Contributions |
+| --- | --- |
+| Eljay Cabactulan | Added profile picture upload for user accounts and removed the redundant profile dropdown from the top bar | UI/UX Developer
+| Chryscelle Grace Campos | Enhanced the audit logs with clearer actions, details and filters | Audit Log Developer
+| Richell Jay Colaljo | Added the "Other" document category with a custom name | Feature Developer
+| Jemarie Fernandez | Developed the initial system | 	Lead System Developer
+| Cassandra Mae A. Mataya | Checked the system for errors and enhancements, improved the UI design and SK branding, and added document viewing | UI/UX Designer and Quality Assurance Specialist
+
 Technology Stack
 Component	Technology
 Frontend	Blade, HTML, CSS, JavaScript
